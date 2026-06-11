@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>분자의 구조와 극성 시뮬레이터 - Kakao Style</title>
+    <meta name="description" content="카카오 디자인 시스템을 적용하여 친근한 대화형 인터페이스로 분자의 구조와 극성 원리를 탐구하는 시뮬레이터입니다.">
+    <!-- Noto Sans KR & Apple SD Gothic Neo font stack -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="kakao-app">
+        <!-- 상단 타이틀 바 -->
+        <header class="kakao-header">
+            <div class="header-left">
+                <span class="logo-icon" style="color: var(--color-primary); font-weight: bold; border: 1.5px solid var(--text-primary); padding: 2px 6px; border-radius: 4px; font-size: 12px; background: #000000; color: #ffffff;">CHEM</span>
+                <h1>분자의 구조와 극성</h1>
+            </div>
+            <div class="header-right">
+                <button id="btn-toggle-mw" class="kakao-btn-marketing" style="background: linear-gradient(135deg, #da70d6, #ff758f); border: none; box-shadow: 0 4px 10px rgba(218, 112, 214, 0.3);">마이크로파 켜기</button>
+                <button id="btn-toggle-ef" class="kakao-btn-marketing">전기장 켜기</button>
+                <button id="btn-reset-view" class="kakao-btn-secondary-pill" title="뷰 초기화">기본 정렬</button>
+            </div>
+        </header>
+
+        <div class="kakao-content">
+            <!-- 왼쪽: 시뮬레이션 캔버스 판넬 -->
+            <section class="simulation-panel">
+                <div class="sim-card-header">
+                    <div class="avatar-group">
+                        <div class="kakao-avatar">3D</div>
+                        <div>
+                            <div class="sim-title">실시간 분자 3D 구조</div>
+                            <div class="sim-desc">드래그하여 회전할 수 있어요</div>
+                        </div>
+                    </div>
+                    <span class="kakao-badge-tag" id="polarity-status">무극성 분자</span>
+                </div>
+
+                <div class="canvas-container">
+                    <!-- 전극 표시 -->
+                    <div class="electrode electrode-top" id="electrode-pos">양극 (+)</div>
+                    <canvas id="sim-canvas"></canvas>
+                    <div class="electrode electrode-bottom" id="electrode-neg">음극 (-)</div>
+                </div>
+
+
+                <!-- 하단 계측기 바 -->
+                <div class="metric-footer" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="metric-group">
+                        <div class="metric-info">
+                            <span class="metric-label">알짜 쌍극자 모멘트 합</span>
+                            <span class="metric-value" id="net-dipole-value">0.00 D</span>
+                        </div>
+                        <div class="metric-progress">
+                            <div class="fill" id="net-dipole-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-group">
+                        <div class="metric-info">
+                            <span class="metric-label">분자 활동 온도 (마이크로파 가열)</span>
+                            <span class="metric-value" id="temperature-value">20.0 °C</span>
+                        </div>
+                        <div class="metric-progress">
+                            <div class="fill" id="temperature-fill" style="width: 0%; background: linear-gradient(90deg, #ffb7b2 0%, #ff3366 100%);"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 오른쪽: 카카오톡 스타일 대화창 및 컨트롤 -->
+            <section class="control-panel">
+                <!-- 대화창 영역 -->
+                <div class="chat-viewport" id="chat-viewport">
+                    <div class="chat-date-divider">
+                        <span class="divider-text">화학 탐구 도우미와 대화 시작</span>
+                    </div>
+                    
+                    <!-- 챗봇 첫 인사 -->
+                    <div class="chat-message other">
+                        <div class="chat-avatar" style="font-size: 11px; font-weight: bold; background: var(--color-primary); color: #000000; border: 1px solid rgba(0,0,0,0.1);">BOT</div>
+                        <div class="message-content-wrapper">
+                            <div class="sender-name">화학 챗봇</div>
+                            <div class="message-row">
+                                <div class="bubble bubble-other">
+                                    반갑게 인사드려요! 분자의 기하학 구조와 전하 분포에 대해 쉽게 알아볼 수 있도록 도와드릴게요.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-message other">
+                        <div class="chat-avatar" style="font-size: 11px; font-weight: bold; background: var(--color-primary); color: #000000; border: 1px solid rgba(0,0,0,0.1);">BOT</div>
+                        <div class="message-content-wrapper">
+                            <div class="message-row">
+                                <div class="bubble bubble-other">
+                                    원하는 분자 구조를 아래에서 선택하고, 슬라이더를 밀어 중심 원소(A)와 주변 원소(B)들의 전기음성도를 조작해 보세요. 구조와 전하 불균형에 따라 어떤 변화가 생기는지 설명해 드릴게요!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- 동적으로 유저 메시지와 챗봇의 설명 메시지가 추가되는 영역 -->
+                    <div id="dynamic-chat-messages"></div>
+                </div>
+
+                <!-- 조작 패널 영역 (카카오 양식의 카드로 묶음) -->
+                <div class="control-footer">
+                    <!-- 분자 선택 영역 -->
+                    <div class="controls-card">
+                        <div class="card-label">분자 구조 선택</div>
+                        <div class="preset-tabs">
+                            <button class="preset-tab-btn active" data-preset="linear">선형</button>
+                            <button class="preset-tab-btn" data-preset="bent">굽은형</button>
+                            <button class="preset-tab-btn" data-preset="planar">평면삼각형</button>
+                            <button class="preset-tab-btn" data-preset="tetrahedral">정사면체</button>
+                        </div>
+                    </div>
+
+                    <!-- 전기음성도 슬라이더 영역 -->
+                    <div class="controls-card">
+                        <div class="card-label">원소별 전기음성도 조작</div>
+                        <div class="sliders-list" id="atoms-sliders-container">
+                            <!-- JS 동적 생성 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
